@@ -3,8 +3,8 @@
     "slots": {
         "84": {
             "department": "ITSM",
-            "booked_by": "Alice",
-            "booked_dept": "ITSM"
+            "booked_by": null,
+            "booked_dept": null
         },
         "85": {
             "department": "ITSM",
@@ -23,8 +23,8 @@
         },
         "18": {
             "department": "QA",
-            "booked_by": "Bob",
-            "booked_dept": "QA"
+            "booked_by": null,
+            "booked_dept": null
         },
         "19": {
             "department": "QA",
