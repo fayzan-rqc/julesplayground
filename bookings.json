@@ -1,0 +1,40 @@
+{
+    "date": "2026-06-30",
+    "slots": {
+        "84": {
+            "department": "ITSM",
+            "booked_by": "Alice",
+            "booked_dept": "ITSM"
+        },
+        "85": {
+            "department": "ITSM",
+            "booked_by": null,
+            "booked_dept": null
+        },
+        "86": {
+            "department": "ITSM",
+            "booked_by": null,
+            "booked_dept": null
+        },
+        "17": {
+            "department": "ITSM",
+            "booked_by": null,
+            "booked_dept": null
+        },
+        "18": {
+            "department": "QA",
+            "booked_by": "Bob",
+            "booked_dept": "QA"
+        },
+        "19": {
+            "department": "QA",
+            "booked_by": null,
+            "booked_dept": null
+        },
+        "20": {
+            "department": "QA",
+            "booked_by": null,
+            "booked_dept": null
+        }
+    }
+}
