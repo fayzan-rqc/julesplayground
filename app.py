@@ -1,68 +1,82 @@
-import json
+import sqlite3
 import os
-import fcntl
-import tempfile
 from datetime import datetime
 from flask import Flask, jsonify, request
 
 app = Flask(__name__, static_folder='static', static_url_path='')
 
-DATA_FILE = 'bookings.json'
+DB_FILE = 'parking.db'
 
-def load_data():
-    if not os.path.exists(DATA_FILE):
-        return {
-            "date": "",
-            "slots": {
-                "84": {"department": "ITSM", "booked_by": None, "booked_dept": None},
-                "85": {"department": "ITSM", "booked_by": None, "booked_dept": None},
-                "86": {"department": "ITSM", "booked_by": None, "booked_dept": None},
-                "17": {"department": "ITSM", "booked_by": None, "booked_dept": None},
-                "18": {"department": "QA", "booked_by": None, "booked_dept": None},
-                "19": {"department": "QA", "booked_by": None, "booked_dept": None},
-                "20": {"department": "QA", "booked_by": None, "booked_dept": None}
-            }
-        }
-    with open(DATA_FILE, 'r') as f:
-        return json.load(f)
-
-def save_data(data):
-    # Use a temporary file and rename for atomic write
-    fd = open(DATA_FILE, 'r+')
-    try:
-        fcntl.flock(fd, fcntl.LOCK_EX)
-        with tempfile.NamedTemporaryFile('w', dir=os.path.dirname(DATA_FILE), delete=False) as tf:
-            json.dump(data, tf, indent=4)
-            temp_name = tf.name
-        os.replace(temp_name, DATA_FILE)
-    finally:
-        fcntl.flock(fd, fcntl.LOCK_UN)
-        fd.close()
+def get_db_connection():
+    conn = sqlite3.connect(DB_FILE)
+    conn.row_factory = sqlite3.Row
+    return conn
 
 def get_current_date():
     return datetime.now().strftime('%Y-%m-%d')
 
-def reset_if_new_day(data):
-    current_date = get_current_date()
-    if data['date'] != current_date:
-        data['date'] = current_date
-        for slot in data['slots'].values():
-            slot['booked_by'] = None
-            slot['booked_dept'] = None
-        save_data(data)
-    return data
-
 @app.route('/api/status', methods=['GET'])
 def status():
-    data = load_data()
-    data = reset_if_new_day(data)
-    return jsonify(data)
+    conn = get_db_connection()
+    current_date = get_current_date()
+
+    # Get all slots
+    slots = conn.execute('SELECT * FROM slots').fetchall()
+
+    # Get all bookings for today
+    bookings = conn.execute('SELECT * FROM bookings WHERE date = ?', (current_date,)).fetchall()
+    conn.close()
+
+    slots_data = {}
+    for slot in slots:
+        slots_data[slot['id']] = {
+            "priority": slot['department'],
+            "bookings": []
+        }
+
+    for booking in bookings:
+        slots_data[booking['slot_id']]['bookings'].append({
+            "name": booking['name'],
+            "department": booking['department'],
+            "duration": booking['duration']
+        })
+
+    # Summary logic
+    # Total slots = 7 (84, 85, 86, 17, 18, 19, 20)
+    # Booked slots count (a slot is booked if it has at least one booking)
+    booked_slots_count = sum(1 for s in slots_data.values() if s['bookings'])
+    available_slots_count = len(slots_data) - booked_slots_count
+
+    # Dept Summary:
+    # ITSM priority: 84, 85, 86 (3 slots)
+    # QA priority: 17, 18, 19, 20 (4 slots)
+    itsm_priority_ids = ['84', '85', '86']
+    qa_priority_ids = ['17', '18', '19', '20']
+
+    itsm_booked = sum(1 for s_id in itsm_priority_ids if slots_data[s_id]['bookings'])
+    qa_booked = sum(1 for s_id in qa_priority_ids if slots_data[s_id]['bookings'])
+
+    return jsonify({
+        "date": current_date,
+        "slots": slots_data,
+        "summary": {
+            "available": available_slots_count,
+            "booked": booked_slots_count,
+            "itsm": {
+                "total": len(itsm_priority_ids),
+                "booked": itsm_booked,
+                "left": len(itsm_priority_ids) - itsm_booked
+            },
+            "qa": {
+                "total": len(qa_priority_ids),
+                "booked": qa_booked,
+                "left": len(qa_priority_ids) - qa_booked
+            }
+        }
+    })
 
 @app.route('/api/book', methods=['POST'])
 def book():
-    data = load_data()
-    data = reset_if_new_day(data)
-
     now = datetime.now()
     # Check weekday (0=Monday, 6=Sunday)
     if now.weekday() >= 5:
@@ -75,39 +89,130 @@ def book():
     req_data = request.json
     name = req_data.get('name')
     dept = req_data.get('department')
+    duration = req_data.get('duration', 'FULL') # FULL, AM, PM
 
     if not name or not dept:
         return jsonify({"error": "Name and department are required."}), 400
 
-    if dept not in ['ITSM', 'QA']:
+    if dept not in ['ITSM', 'QA', 'TRAINING']:
         return jsonify({"error": "Invalid department."}), 400
 
-    slots = data['slots']
+    if duration not in ['FULL', 'AM', 'PM']:
+        return jsonify({"error": "Invalid duration."}), 400
 
-    # Check if already booked
-    for slot_id, info in slots.items():
-        if info['booked_by'] == name:
-            return jsonify({"error": f"You have already booked slot {slot_id}."}), 400
+    conn = get_db_connection()
+    current_date = get_current_date()
+
+    # Check if user already has a booking today (simplified: one booking per user per day)
+    existing_user_booking = conn.execute(
+        'SELECT * FROM bookings WHERE name = ? AND date = ?',
+        (name, current_date)
+    ).fetchone()
+    if existing_user_booking:
+        conn.close()
+        return jsonify({"error": f"You have already booked slot {existing_user_booking['slot_id']} today."}), 400
 
     # Priority logic
-    # Try to find an available slot in their own department priority
-    available_priority_slots = [s_id for s_id, info in slots.items() if info['department'] == dept and info['booked_by'] is None]
+    itsm_priority_ids = ['84', '85', '86']
+    qa_priority_ids = ['17', '18', '19', '20']
+    all_slots = itsm_priority_ids + qa_priority_ids
 
-    if available_priority_slots:
-        target_slot = available_priority_slots[0]
-    else:
-        # Try to find any available slot in the other department
-        available_other_slots = [s_id for s_id, info in slots.items() if info['department'] != dept and info['booked_by'] is None]
-        if available_other_slots:
-            target_slot = available_other_slots[0]
-        else:
-            return jsonify({"error": "No parking spaces available."}), 400
+    # Find available slots for the given duration
+    def is_slot_available(slot_id, requested_duration):
+        bookings = conn.execute(
+            'SELECT duration FROM bookings WHERE slot_id = ? AND date = ?',
+            (slot_id, current_date)
+        ).fetchall()
 
-    slots[target_slot]['booked_by'] = name
-    slots[target_slot]['booked_dept'] = dept
-    save_data(data)
+        if not bookings:
+            return True
+
+        booked_durations = [b['duration'] for b in bookings]
+        if 'FULL' in booked_durations:
+            return False
+
+        if requested_duration == 'FULL':
+            return len(booked_durations) == 0
+
+        if requested_duration == 'AM':
+            return 'AM' not in booked_durations
+
+        if requested_duration == 'PM':
+            return 'PM' not in booked_durations
+
+        return False
+
+    target_slot = None
+
+    if dept == 'TRAINING':
+        # TRAINING can take any available slot (overrides priority)
+        for s_id in all_slots:
+            if is_slot_available(s_id, duration):
+                target_slot = s_id
+                break
+    elif dept == 'ITSM':
+        # Try ITSM priority slots first
+        for s_id in itsm_priority_ids:
+            if is_slot_available(s_id, duration):
+                target_slot = s_id
+                break
+        # Then try QA slots (spillover)
+        if not target_slot:
+            for s_id in qa_priority_ids:
+                if is_slot_available(s_id, duration):
+                    target_slot = s_id
+                    break
+    elif dept == 'QA':
+        # Try QA priority slots first
+        for s_id in qa_priority_ids:
+            if is_slot_available(s_id, duration):
+                target_slot = s_id
+                break
+        # QA doesn't explicitly spillover to ITSM in the BRD/UI hint,
+        # but the original logic allowed it.
+        # The UI hint says "ITSM capacity spills to QA".
+        # Let's keep QA restricted to QA slots unless we want to allow full flexibility.
+        # Actually, let's allow it if we want to maximize utilization,
+        # but strictly follow "ITSM capacity spills to QA".
+        # For now, let's just stick to QA slots for QA.
+
+    if not target_slot:
+        conn.close()
+        return jsonify({"error": "No parking spaces available for the selected duration."}), 400
+
+    conn.execute(
+        'INSERT INTO bookings (slot_id, name, department, duration, date) VALUES (?, ?, ?, ?, ?)',
+        (target_slot, name, dept, duration, current_date)
+    )
+    conn.commit()
+    conn.close()
 
     return jsonify({"message": f"Successfully booked slot {target_slot}", "slot": target_slot})
+
+@app.route('/api/my-bookings', methods=['GET'])
+def my_bookings():
+    name = request.args.get('name')
+    if not name:
+        return jsonify([])
+
+    conn = get_db_connection()
+    bookings = conn.execute(
+        'SELECT * FROM bookings WHERE name = ? ORDER BY date DESC',
+        (name,)
+    ).fetchall()
+    conn.close()
+
+    result = []
+    for b in bookings:
+        result.append({
+            "id": b['id'],
+            "slot_id": b['slot_id'],
+            "department": b['department'],
+            "duration": b['duration'],
+            "date": b['date']
+        })
+
+    return jsonify(result)
 
 @app.route('/')
 def index():

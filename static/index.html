@@ -1,169 +1,362 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Parking Booking</title>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            margin: 0;
-            padding: 20px;
-            background-color: #f0f2f5;
-            display: flex;
-            justify-content: center;
-        }
-        .container {
-            max-width: 500px;
-            width: 100%;
-            background: white;
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-        h1 { text-align: center; color: #1c1e21; }
-        .slot-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-        .slot {
-            padding: 15px;
-            border-radius: 8px;
-            border: 2px solid #ddd;
-            text-align: center;
-            transition: all 0.2s;
-        }
-        .slot.available { border-color: #4caf50; background-color: #e8f5e9; }
-        .slot.booked { border-color: #f44336; background-color: #ffebee; }
-        .slot-num { font-weight: bold; font-size: 1.2em; display: block; }
-        .slot-info { font-size: 0.8em; color: #666; }
+<!-- ParkDirect - Desktop Booking (Linked) -->
+<!DOCTYPE html><html lang="en" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>ParkDirect - Slots</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700;900&amp;family=Inter:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+tailwind.config = {
+darkMode: "class",
+theme: {
+extend: {
+"colors": {
+"secondary-fixed": "#ffdad6",
+"surface-container-highest": "#e2ddd4",
+"outline-variant": "#d0cbc3",
+"on-primary-fixed-variant": "#1a1a1a",
+"surface-tint": "#1a1a1a",
+"outline": "#1a1a1a",
+"primary-container": "#ffcc00",
+"on-primary-fixed": "#1a1a1a",
+"on-primary-container": "#1a1a1a",
+"on-tertiary-fixed-variant": "#1a1a1a",
+"error-container": "#ffdad6",
+"error": "#cc0000",
+"on-tertiary-fixed": "#1a1a1a",
+"on-tertiary-container": "#1a1a1a",
+"inverse-surface": "#1a1a1a",
+"inverse-primary": "#f5f0e8",
+"tertiary": "#0055ff",
+"surface-container-low": "#f2ede5",
+"primary-fixed": "#ffcc00",
+"on-tertiary": "#ffffff",
+"secondary": "#e63b2e",
+"tertiary-container": "#d6e3ff",
+"on-secondary-fixed": "#1a1a1a",
+"primary-fixed-dim": "#e6b800",
+"on-surface": "#1a1a1a",
+"secondary-fixed-dim": "#ffb3ab",
+"surface-dim": "#d6d1c9",
+"on-error-container": "#93000a",
+"surface-container-lowest": "#ffffff",
+"on-surface-variant": "#4a4a4a",
+"surface-container-high": "#e8e3da",
+"primary": "#1a1a1a",
+"tertiary-fixed-dim": "#a8c6ff",
+"surface-container": "#eee9e0",
+"on-background": "#1a1a1a",
+"secondary-container": "#ffdad6",
+"on-primary": "#ffffff",
+"surface-variant": "#e8e3da",
+"surface": "#f5f0e8",
+"on-secondary": "#1a1a1a",
+"inverse-on-surface": "#f5f0e8",
+"background": "#f5f0e8",
+"tertiary-fixed": "#d6e3ff",
+"on-error": "#ffffff",
+"surface-bright": "#faf7f2",
+"on-secondary-fixed-variant": "#1a1a1a",
+"on-secondary-container": "#1a1a1a"
+},
+"borderRadius": {
+"DEFAULT": "0.125rem",
+"lg": "0.25rem",
+"xl": "0.5rem",
+"full": "0.75rem"
+},
+"spacing": {},
+"fontFamily": {
+"headline": [
+"Space Grotesk"
+],
+"display": [
+"Space Grotesk"
+],
+"body": [
+"Inter"
+],
+"label": [
+"Space Grotesk"
+]
+},
+"fontSize": {}
+},
+},
+}
+</script>
+<style>
+body { font-family: 'Inter', sans-serif; }
+h1, h2, h3, h4, h5, h6, .font-headline { font-family: 'Space Grotesk', sans-serif; }
+.priority-badge-bg-itsm { background-color: #fef08a; color: #854d0e; } /* Yellow for ITSM */
+.priority-badge-bg-qa { background-color: #fecaca; color: #991b1b; } /* Red for QA */
+.status-available { color: #15803d; } /* Success Green */
+.status-booked { color: #94a3b8; } /* Slate 400 */
+.btn-primary { background-color: #1a1a1a; color: white; border: 2px solid #1a1a1a; }
+.btn-primary:hover { background-color: #f5f0e8; color: #1a1a1a; }
+.btn-disabled { background-color: #94a3b8; color: white; opacity: 0.5; border: 2px solid #94a3b8;}
+.input-border { border-color: #1a1a1a; border-width: 2px;}
+.input-border:focus { border-color: #1a1a1a; outline: none; box-shadow: 4px 4px 0px 0px rgba(26,26,26,1); }
+/* Custom radio button styling */
+input[type="radio"]:checked#dept-itsm + label {
+background-color: #FACC15;
+color: #1a1a1a;
+border-color: #1a1a1a;
+box-shadow: inset 4px 4px 0px 0px rgba(0,0,0,0.1);
+}
+input[type="radio"]:checked#dept-qa + label {
+background-color: #EF4444;
+color: white;
+border-color: #1a1a1a;
+box-shadow: inset 4px 4px 0px 0px rgba(0,0,0,0.1);
+}
+/* Duration radio button styling */
+input[type="radio"]:checked#duration-full + label,
+input[type="radio"]:checked#duration-am + label,
+input[type="radio"]:checked#duration-pm + label {
+background-color: #1a1a1a;
+color: white;
+border-color: #1a1a1a;
+box-shadow: inset 4px 4px 0px 0px rgba(0,0,0,0.3);
+}
+</style>
+<style>
+body {
+min-height: max(884px, 100dvh);
+}
+</style>
+<style>input[type="radio"]:checked#dept-training + label { background-color: #15803d; color: white; border-color: #1a1a1a; box-shadow: inset 4px 4px 0px 0px rgba(0,0,0,0.1); }</style></head>
+<body class="bg-background text-on-background min-h-screen pb-24 selection:bg-primary-container selection:text-on-primary-container" data-mode="connect">
+<!-- TopAppBar -->
+<header class="w-full top-0 bg-background dark:bg-background border-b-4 border-primary dark:border-outline shadow-[4px_4px_0px_0px_rgba(26,26,26,1)] flex items-center justify-between px-6 py-4 w-full sticky z-40">
+<div class="flex items-center gap-3">
+<img alt="Rubric Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAgCJlk_KU-zcwzynC6SJ-Q52qWSCOZYyPPMkQ13rF1kRiER0Ipdq4B7EhluYn0riPaiRH1lAgOfYWbpVphOQBFE7xmaH9OmCaIWoNFjU7Oxw3vXiZMnxG1pWtFlUXkSLX_4W4YCDm0W2ji7uRsmv4KNCOStQek01OK9VstYFaQSdNdDYFEAW2KwBwanrjrk5XZgZ1CKZICxqoOUBHTm66bZevIz3x9XG44J3iFIl0GfS42Lw33kdZxBMxsPeg05qvWBpoPHtR2314">
+<h1 class="text-2xl font-headline font-black text-primary uppercase tracking-tighter">PARKING</h1>
+</div>
+<a id="profile-link" class="flex items-center cursor-pointer active:scale-95 transition-transform hover:bg-surface-container-low p-2 rounded-none border-2 border-transparent hover:border-primary" href="/my-bookings.html">
+<span class="material-symbols-outlined text-primary text-2xl" data-icon="account_circle">account_circle</span>
+</a>
+</header>
+<!-- Main Content Canvas -->
+<main class="p-6 max-w-[1200px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 mt-4">
+<!-- Sidebar / Booking Context (md:col-span-4) -->
+<div class="md:col-span-5 lg:col-span-4 space-y-6">
+<!-- Booking Hours Banner -->
+<div class="rounded-none p-4 flex items-start gap-3 shadow-[4px_4px_0px_0px_rgba(26,26,26,1)] bg-primary-container text-on-primary-container border-4 border-primary">
+<span class="material-symbols-outlined mt-1" data-icon="schedule" data-weight="fill" style="font-variation-settings: &quot;FILL&quot; 1;">schedule</span>
+<div>
+<p class="font-bold font-body text-sm uppercase tracking-wide">Booking Hours Active</p>
+<p class="text-xs opacity-90 font-bold mt-1">6 AM - 5 PM | Mon-Fri</p>
+</div>
+</div>
+<!-- Global Availability -->
+<div class="grid grid-cols-2 gap-4">
+<div class="bg-surface border-4 border-[#15803d] shadow-[4px_4px_0px_0px_rgba(21,128,61,1)] flex flex-col items-center justify-center py-2">
+<span class="text-[8px] font-black font-headline uppercase tracking-wider text-[#15803d]">Available</span>
+<span id="total-available" class="text-lg font-black font-headline text-[#15803d]">0 SLOTS</span>
+</div>
+<div class="bg-surface border-4 border-primary shadow-[4px_4px_0px_0px_rgba(26,26,26,1)] flex flex-col items-center justify-center py-2">
+<span class="text-[8px] font-black font-headline uppercase tracking-wider text-primary opacity-70">Booked</span>
+<span id="total-booked" class="text-lg font-black font-headline text-primary">0 SLOTS</span>
+</div>
+</div>
+<!-- Departmental Summary -->
+<div class="bg-surface rounded-none border-4 border-primary shadow-[4px_4px_0px_0px_rgba(26,26,26,1)] p-3"><h3 class="text-sm font-headline font-black text-primary uppercase tracking-tight mb-2">Dept Summary</h3><div class="grid grid-cols-2 gap-2"><div class="border-2 border-primary p-2 bg-[#fbbf24]"><div class="font-headline font-black uppercase text-primary text-[10px] mb-0.5">ITSM (3)</div><div class="flex justify-between font-bold text-[8px] uppercase text-primary"><span id="itsm-booked">0 BooKed</span><span id="itsm-left">0 LeFt</span></div></div><div class="border-2 border-primary p-2 bg-[#ef4444] text-white"><div class="font-headline font-black uppercase text-white text-[10px] mb-0.5">QA (4)</div><div class="flex justify-between font-bold text-[8px] uppercase text-white"><span id="qa-booked">0 BooKed</span><span id="qa-left">0 Left</span></div></div></div><div class="border-2 border-primary border-dashed p-1.5 text-[8px] font-bold uppercase tracking-tight text-primary bg-surface-variant flex items-center gap-1 mt-2"><span class="material-symbols-outlined text-[12px]">info</span><span class="line-clamp-1">ITSM capacity spills to QA.</span></div></div>
+<!-- User Context Form -->
+<div class="bg-surface rounded-none p-6 border-4 border-primary shadow-[6px_6px_0px_0px_rgba(26,26,26,1)] space-y-6">
+<h2 class="text-2xl font-headline font-black text-primary uppercase tracking-tight">Book a Slot</h2>
+<div class="space-y-2">
+<label class="block font-bold text-xs uppercase tracking-wider text-primary" for="employeeName">Employee Name</label>
+<input class="w-full h-12 px-4 rounded-none border-2 input-border bg-transparent text-primary font-bold text-sm transition-all" id="employeeName" placeholder="Enter your name" type="text" value="Alex Rivera">
+</div>
+<div class="space-y-2">
+<label class="block font-bold text-xs uppercase tracking-wider text-primary">Department</label>
+<div class="flex gap-4">
+<div class="flex-1">
+<input checked="" class="hidden" id="dept-itsm" name="department" type="radio" value="ITSM">
+<label class="block text-center py-3 border-2 border-primary rounded-none cursor-pointer font-bold text-sm text-primary hover:bg-primary hover:text-white transition-colors uppercase" for="dept-itsm">ITSM</label>
+</div>
+<div class="flex-1">
+<input class="hidden" id="dept-qa" name="department" type="radio" value="QA">
+<label class="block text-center py-3 border-2 border-primary rounded-none cursor-pointer font-bold text-sm text-primary hover:bg-primary hover:text-white transition-colors uppercase" for="dept-qa">QA</label>
+</div>
+<div class="flex-1">
+<input class="hidden" id="dept-training" name="department" type="radio" value="TRAINING">
+<label class="block text-center py-3 border-2 border-primary rounded-none cursor-pointer font-bold text-sm text-primary hover:text-white transition-colors uppercase hover:bg-[#15803d]" for="dept-training">TRAINING</label>
+</div></div><p class="text-[10px] font-bold text-primary uppercase tracking-tight mt-1 opacity-80">* Training selection overrides standard slot priority</p>
+</div>
+<div class="space-y-2">
+<label class="block font-bold text-xs uppercase tracking-wider text-primary">Booking Duration</label>
+<div class="grid grid-cols-1 gap-3">
+<div class="flex-1">
+<input checked="" class="hidden" id="duration-full" name="duration" type="radio" value="FULL">
+<label class="block text-center py-2 px-3 border-2 border-primary rounded-none cursor-pointer text-primary hover:bg-primary hover:text-white transition-colors" for="duration-full">
+<span class="block font-bold text-sm uppercase">Full Day</span>
+<span class="block text-xs font-medium opacity-80 mt-1">6 AM - 5 PM</span>
+</label>
+</div>
+<div class="flex gap-3">
+<div class="flex-1">
+<input class="hidden" id="duration-am" name="duration" type="radio" value="AM">
+<label class="block text-center py-2 px-3 border-2 border-primary rounded-none cursor-pointer text-primary hover:bg-primary hover:text-white transition-colors h-full" for="duration-am">
+<span class="block font-bold text-sm uppercase">Morning (AM)</span>
+<span class="block text-xs font-medium opacity-80 mt-1">8 AM - 12 PM</span>
+</label>
+</div>
+<div class="flex-1">
+<input class="hidden" id="duration-pm" name="duration" type="radio" value="PM">
+<label class="block text-center py-2 px-3 border-2 border-primary rounded-none cursor-pointer text-primary hover:bg-primary hover:text-white transition-colors h-full" for="duration-pm"><span class="block font-bold text-sm uppercase">Afternoon</span><span class="block text-xs font-medium opacity-80 mt-1">12 PM - 5 PM</span></label>
+</div>
+</div>
+</div>
+</div>
+<div id="booking-msg" class="text-xs font-bold uppercase text-center min-h-[1em]"></div>
+</div>
+</div>
+<!-- Slots Grid (md:col-span-8) -->
+<div class="md:col-span-7 lg:col-span-8">
+<div id="slots-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+    <!-- Slots loaded dynamically -->
+</div>
+</div>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center bg-background px-2 py-3 border-t-4 border-primary md:hidden">
+<!-- Active: Slots -->
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container border-2 border-primary py-1 px-4 hover:bg-surface-container-high active:scale-95 transition-transform flex-1 mx-2" href="/">
+<span class="material-symbols-outlined mb-1" data-icon="grid_view" data-weight="fill" style="font-variation-settings: &quot;FILL&quot; 1;">grid_view</span>
+<span class="font-label font-bold uppercase text-[10px]">SLOTS</span>
+</a>
+<!-- Inactive: My Bookings -->
+<a id="mobile-bookings-link" class="flex flex-col items-center justify-center text-primary opacity-70 hover:bg-surface-container-high active:scale-95 transition-transform flex-1 py-2" href="/my-bookings.html">
+<span class="material-symbols-outlined mb-1" data-icon="event_available">confirmation_number</span>
+<span class="font-label font-bold uppercase text-[10px]">BOOKINGS</span>
+</a>
+</nav>
+<!-- Footer (Hidden on mobile to prioritize nav) -->
+<footer class="hidden md:flex w-full py-8 px-6 flex-col md:flex-row justify-between items-center gap-6 bg-surface-container border-t-4 border-primary mt-12">
+<p class="font-bold text-sm uppercase tracking-wider text-primary">Booking Hours: 6 AM - 5 PM | Mon-Fri</p>
+<div class="flex gap-8">
+<a class="font-bold text-sm uppercase tracking-wider text-primary hover:bg-primary hover:text-white px-4 py-2 border-2 border-transparent hover:border-primary transition-all cursor-pointer" href="#">Support</a>
+<a class="font-bold text-sm uppercase tracking-wider text-primary hover:bg-primary hover:text-white px-4 py-2 border-2 border-transparent hover:border-primary transition-all cursor-pointer" href="#">Rules</a>
+</div>
+</footer>
+<script>
+    const slotsGrid = document.getElementById('slots-grid');
+    const bookingMsg = document.getElementById('booking-msg');
 
-        .booking-form {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            padding-top: 20px;
-            border-top: 1px solid #eee;
-        }
-        input, select, button {
-            padding: 12px;
-            border-radius: 6px;
-            border: 1px solid #ddd;
-            font-size: 16px;
-        }
-        button {
-            background-color: #007bff;
-            color: white;
-            border: none;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        button:hover { background-color: #0056b3; }
-        .error { color: red; font-size: 0.9em; text-align: center; min-height: 1.2em; }
-        .success { color: green; font-size: 0.9em; text-align: center; min-height: 1.2em; }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <h1>Parking Booking</h1>
-        <div id="status-msg" class="error"></div>
-        <div id="success-msg" class="success"></div>
+    async function fetchStatus() {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+        renderSummary(data.summary);
+        renderSlots(data.slots);
+    }
 
-        <div class="slot-grid" id="slots">
-            <!-- Slots will be loaded here -->
-        </div>
+    function renderSummary(summary) {
+        document.getElementById('total-available').textContent = `${summary.available} SLOTS`;
+        document.getElementById('total-booked').textContent = `${summary.booked} SLOTS`;
+        document.getElementById('itsm-booked').textContent = `${summary.itsm.booked} BooKed`;
+        document.getElementById('itsm-left').textContent = `${summary.itsm.left} LeFt`;
+        document.getElementById('qa-booked').textContent = `${summary.qa.booked} BooKed`;
+        document.getElementById('qa-left').textContent = `${summary.qa.left} Left`;
+    }
 
-        <form class="booking-form" id="bookingForm">
-            <input type="text" id="name" placeholder="Enter Your Name" required>
-            <select id="department" required>
-                <option value="" disabled selected>Select Department</option>
-                <option value="ITSM">ITSM</option>
-                <option value="QA">QA</option>
-            </select>
-            <button type="submit">Book a Slot</button>
-        </form>
-        <p style="font-size: 0.8em; color: #888; text-align: center; margin-top: 15px;">
-            Open 6 AM - 5 PM, Weekdays only.
-        </p>
-    </div>
-
-    <script>
-        const slotsDiv = document.getElementById('slots');
-        const bookingForm = document.getElementById('bookingForm');
-        const statusMsg = document.getElementById('status-msg');
-        const successMsg = document.getElementById('success-msg');
-
-        async function fetchStatus() {
-            try {
-                const res = await fetch('/api/status');
-                const data = await res.json();
-                renderSlots(data.slots);
-            } catch (err) {
-                statusMsg.textContent = "Failed to load slots.";
-            }
-        }
-
-        function renderSlots(slots) {
-            slotsDiv.innerHTML = '';
-            // Sort slots to maintain consistent order
-            const sortedKeys = Object.keys(slots).sort((a,b) => a - b);
-
-            sortedKeys.forEach(id => {
-                const info = slots[id];
-                const div = document.createElement('div');
-                div.className = `slot ${info.booked_by ? 'booked' : 'available'}`;
-
-                const numSpan = document.createElement('span');
-                numSpan.className = 'slot-num';
-                numSpan.textContent = `#${id}`;
-                div.appendChild(numSpan);
-
-                const infoSpan = document.createElement('span');
-                infoSpan.className = 'slot-info';
-                if (info.booked_by) {
-                    infoSpan.textContent = `Booked by ${info.booked_by} (${info.booked_dept})`;
-                } else {
-                    infoSpan.textContent = `Priority: ${info.department}`;
-                }
-                div.appendChild(infoSpan);
-
-                slotsDiv.appendChild(div);
-            });
-        }
-
-        bookingForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            statusMsg.textContent = '';
-            successMsg.textContent = '';
-
-            const name = document.getElementById('name').value;
-            const department = document.getElementById('department').value;
-
-            try {
-                const res = await fetch('/api/book', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name, department })
-                });
-                const result = await res.json();
-
-                if (res.ok) {
-                    successMsg.textContent = result.message;
-                    fetchStatus();
-                    bookingForm.reset();
-                } else {
-                    statusMsg.textContent = result.error;
-                }
-            } catch (err) {
-                statusMsg.textContent = "An error occurred.";
-            }
+    function renderSlots(slots) {
+        slotsGrid.innerHTML = '';
+        const sortedIds = Object.keys(slots).sort((a, b) => {
+            // Match order from prototype: 17, 18, 19, 20, 84, 85, 86
+            const order = ['17', '18', '19', '20', '84', '85', '86'];
+            return order.indexOf(a) - order.indexOf(b);
         });
 
-        fetchStatus();
-        // Refresh every minute
-        setInterval(fetchStatus, 60000);
-    </script>
-</body>
-</html>
+        sortedIds.forEach(id => {
+            const slot = slots[id];
+            const isBooked = slot.bookings.length > 0;
+            const isFull = slot.bookings.some(b => b.duration === 'FULL') || (slot.bookings.some(b => b.duration === 'AM') && slot.bookings.some(b => b.duration === 'PM'));
+
+            const card = document.createElement('div');
+            card.className = `bg-surface rounded-none p-6 border-4 border-primary relative flex flex-col justify-between min-h-[160px] shadow-[6px_6px_0px_0px_rgba(26,26,26,1)] transition-all ${isFull ? 'grayscale opacity-80 shadow-[4px_4px_0px_0px_rgba(26,26,26,1)]' : 'hover:-translate-y-1 hover:shadow-[8px_8px_0px_0px_rgba(26,26,26,1)]'}`;
+
+            const accentColor = slot.priority === 'QA' ? '#ef4444' : '#fbbf24';
+            card.innerHTML = `
+                <div class="absolute top-0 left-0 w-2 h-full bg-[${accentColor}] border-r-4 border-primary"></div>
+                <div class="flex justify-between items-start pl-4">
+                    <span class="text-4xl font-headline font-black text-primary">SLOT ${id}</span>
+                    <div class="flex items-center gap-1">
+                        <div class="w-3 h-3 rounded-none border border-primary bg-[${isFull ? '#94a3b8' : '#15803d'}]"></div>
+                        <span class="text-xs font-bold ${isFull ? 'status-booked' : 'status-available'} uppercase tracking-wider">${isFull ? 'Booked' : 'Available'}</span>
+                    </div>
+                </div>
+                <div class="mt-6 space-y-3 pl-4">
+                    ${slot.bookings.map(b => `
+                        <p class="text-sm font-bold text-on-surface-variant line-clamp-1 uppercase">Booked by ${b.name} (${b.department})</p>
+                        <div class="bg-surface border-2 border-primary py-2 px-3 flex items-center justify-center gap-2">
+                            <span class="material-symbols-outlined text-sm">schedule</span>
+                            <span class="font-bold text-sm uppercase tracking-wider">${formatDuration(b.duration)}</span>
+                        </div>
+                    `).join('')}
+                    <div class="inline-block px-3 py-1 rounded-none ${slot.priority === 'QA' ? 'bg-secondary text-white' : 'bg-primary-container text-primary'} border-2 border-primary">
+                        <span class="text-[10px] font-bold uppercase tracking-wider">${slot.priority} Priority</span>
+                    </div>
+                    <button onclick="bookSlot()" class="w-full h-12 rounded-none ${isFull ? 'btn-disabled cursor-not-allowed' : 'btn-primary active:scale-95'} font-bold text-sm uppercase tracking-wide transition-all" ${isFull ? 'disabled' : ''}>${isFull ? 'Booked' : 'Book Slot'}</button>
+                </div>
+            `;
+            slotsGrid.appendChild(card);
+        });
+    }
+
+    function formatDuration(duration) {
+        if (duration === 'FULL') return '6:00 AM - 5:00 PM';
+        if (duration === 'AM') return '8:00 AM - 12:00 PM';
+        if (duration === 'PM') return '12:00 PM - 5:00 PM';
+        return duration;
+    }
+
+    async function bookSlot() {
+        const name = document.getElementById('employeeName').value;
+        const department = document.querySelector('input[name="department"]:checked').value;
+        const duration = document.querySelector('input[name="duration"]:checked').value;
+
+        bookingMsg.textContent = 'Processing...';
+        bookingMsg.className = 'text-xs font-bold uppercase text-center text-primary';
+
+        try {
+            const res = await fetch('/api/book', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ name, department, duration })
+            });
+            const result = await res.json();
+            if (res.ok) {
+                bookingMsg.textContent = result.message;
+                bookingMsg.className = 'text-xs font-bold uppercase text-center text-[#15803d]';
+                fetchStatus();
+                // Update link with name for "My Bookings"
+                updateBookingLinks(name);
+            } else {
+                bookingMsg.textContent = result.error;
+                bookingMsg.className = 'text-xs font-bold uppercase text-center text-error';
+            }
+        } catch (err) {
+            bookingMsg.textContent = 'Connection error';
+            bookingMsg.className = 'text-xs font-bold uppercase text-center text-error';
+        }
+    }
+
+    function updateBookingLinks(name) {
+        const encodedName = encodeURIComponent(name);
+        document.getElementById('profile-link').href = `/my-bookings.html?name=${encodedName}`;
+        document.getElementById('mobile-bookings-link').href = `/my-bookings.html?name=${encodedName}`;
+    }
+
+    // Initial load
+    fetchStatus();
+    // Update links if name is changed
+    document.getElementById('employeeName').addEventListener('input', (e) => {
+        updateBookingLinks(e.target.value);
+    });
+    updateBookingLinks(document.getElementById('employeeName').value);
+</script>
+</body></html>
