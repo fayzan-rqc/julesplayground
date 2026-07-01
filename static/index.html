@@ -135,9 +135,12 @@ min-height: max(884px, 100dvh);
 <img alt="Rubric Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAgCJlk_KU-zcwzynC6SJ-Q52qWSCOZYyPPMkQ13rF1kRiER0Ipdq4B7EhluYn0riPaiRH1lAgOfYWbpVphOQBFE7xmaH9OmCaIWoNFjU7Oxw3vXiZMnxG1pWtFlUXkSLX_4W4YCDm0W2ji7uRsmv4KNCOStQek01OK9VstYFaQSdNdDYFEAW2KwBwanrjrk5XZgZ1CKZICxqoOUBHTm66bZevIz3x9XG44J3iFIl0GfS42Lw33kdZxBMxsPeg05qvWBpoPHtR2314">
 <h1 class="text-2xl font-headline font-black text-primary uppercase tracking-tighter">PARKING</h1>
 </div>
-<a id="profile-link" class="flex items-center cursor-pointer active:scale-95 transition-transform hover:bg-surface-container-low p-2 rounded-none border-2 border-transparent hover:border-primary" href="/my-bookings.html">
+<div class="flex items-center gap-4">
+<span id="welcome-msg" class="hidden md:block font-headline font-black text-primary uppercase tracking-tight"></span>
+<a id="profile-link" class="flex items-center cursor-pointer active:scale-95 transition-transform hover:bg-surface-container-low p-2 rounded-none border-2 border-transparent hover:border-primary" href="/profile.html">
 <span class="material-symbols-outlined text-primary text-2xl" data-icon="account_circle">account_circle</span>
 </a>
+</div>
 </header>
 <!-- Main Content Canvas -->
 <main class="p-6 max-w-[1200px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 mt-4">
@@ -347,11 +350,25 @@ min-height: max(884px, 100dvh);
 
     function updateBookingLinks(name) {
         const encodedName = encodeURIComponent(name);
-        document.getElementById('profile-link').href = `/my-bookings.html?name=${encodedName}`;
+        document.getElementById('profile-link').href = `/profile.html?name=${encodedName}`;
         document.getElementById('mobile-bookings-link').href = `/my-bookings.html?name=${encodedName}`;
+
+        const welcomeMsg = document.getElementById('welcome-msg');
+        if (name.trim()) {
+            welcomeMsg.textContent = `Welcome, ${name}`;
+            welcomeMsg.classList.remove('hidden');
+        } else {
+            welcomeMsg.classList.add('hidden');
+        }
     }
 
     // Initial load
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialName = urlParams.get('name');
+    if (initialName) {
+        document.getElementById('employeeName').value = initialName;
+    }
+
     fetchStatus();
     // Update links if name is changed
     document.getElementById('employeeName').addEventListener('input', (e) => {

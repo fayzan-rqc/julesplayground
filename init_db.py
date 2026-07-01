@@ -31,6 +31,15 @@ def init_db():
         )
     ''')
 
+    # Create profiles table
+    cursor.execute('''
+        CREATE TABLE profiles (
+            name TEXT PRIMARY KEY,
+            license_plate TEXT,
+            hierarchy TEXT
+        )
+    ''')
+
     # Initial slots data
     # QA priority: 17, 18, 19, 20 (4 slots)
     # ITSM priority: 84, 85, 86 (3 slots)

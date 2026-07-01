@@ -91,7 +91,7 @@ min-height: max(884px, 100dvh);
 <header class="w-full top-0 bg-background dark:bg-background border-b-4 border-primary dark:border-outline shadow-[4px_4px_0px_0px_rgba(26,26,26,1)] flex items-center justify-between px-6 py-4 w-full sticky z-40">
 <div class="flex items-center gap-3"><img alt="Rubric Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAgCJlk_KU-zcwzynC6SJ-Q52qWSCOZYyPPMkQ13rF1kRiER0Ipdq4B7EhluYn0riPaiRH1lAgOfYWbpVphOQBFE7xmaH9OmCaIWoNFjU7Oxw3vXiZMnxG1pWtFlUXkSLX_4W4YCDm0W2ji7uRsmv4KNCOStQek01OK9VstYFaQSdNdDYFEAW2KwBwanrjrk5XZgZ1CKZICxqoOUBHTm66bZevIz3x9XG44J3iFIl0GfS42Lw33kdZxBMxsPeg05qvWBpoPHtR2314">
 <h1 class="text-2xl font-headline font-black text-primary uppercase tracking-tighter">PARKING</h1></div>
-<a class="flex items-center cursor-pointer active:scale-95 transition-transform p-2 rounded-none border-2 border-transparent hover:border-primary hover:bg-surface-variant" href="/">
+<a id="profile-link" class="flex items-center cursor-pointer active:scale-95 transition-transform p-2 rounded-none border-2 border-transparent hover:border-primary hover:bg-surface-variant" href="/profile.html">
 <span class="material-symbols-outlined text-primary text-2xl" data-icon="account_circle">account_circle</span>
 </a></header>
 <!-- Main Content -->
@@ -134,7 +134,9 @@ Bookings
             return;
         }
 
-        document.getElementById('mobile-bookings-link').href = `/my-bookings.html?name=${encodeURIComponent(name)}`;
+        const encodedName = encodeURIComponent(name);
+        document.getElementById('mobile-bookings-link').href = `/my-bookings.html?name=${encodedName}`;
+        document.getElementById('profile-link').href = `/profile.html?name=${encodedName}`;
 
         const res = await fetch(`/api/my-bookings?name=${encodeURIComponent(name)}`);
         const bookings = await res.json();

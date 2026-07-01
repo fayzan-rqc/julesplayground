@@ -189,6 +189,45 @@ def book():
 
     return jsonify({"message": f"Successfully booked slot {target_slot}", "slot": target_slot})
 
+@app.route('/api/profile', methods=['GET'])
+def get_profile():
+    name = request.args.get('name')
+    if not name:
+        return jsonify({"error": "Name is required"}), 400
+
+    conn = get_db_connection()
+    profile = conn.execute('SELECT * FROM profiles WHERE name = ?', (name,)).fetchone()
+    conn.close()
+
+    if profile:
+        return jsonify({
+            "name": profile['name'],
+            "license_plate": profile['license_plate'],
+            "hierarchy": profile['hierarchy']
+        })
+    else:
+        return jsonify({"name": name, "license_plate": "", "hierarchy": "lead"}) # Default lead as per prototype
+
+@app.route('/api/profile', methods=['POST'])
+def save_profile():
+    req_data = request.json
+    name = req_data.get('name')
+    license_plate = req_data.get('license_plate')
+    hierarchy = req_data.get('hierarchy')
+
+    if not name:
+        return jsonify({"error": "Name is required"}), 400
+
+    conn = get_db_connection()
+    conn.execute('''
+        INSERT OR REPLACE INTO profiles (name, license_plate, hierarchy)
+        VALUES (?, ?, ?)
+    ''', (name, license_plate, hierarchy))
+    conn.commit()
+    conn.close()
+
+    return jsonify({"message": "Profile saved successfully"})
+
 @app.route('/api/my-bookings', methods=['GET'])
 def my_bookings():
     name = request.args.get('name')

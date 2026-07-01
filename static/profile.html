@@ -1,0 +1,358 @@
+<!DOCTYPE html><html class="light" lang="en" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>ParkDirect - User Profile</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700;900&amp;family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 1;
+        }
+
+        /* Bauhaus Neo-Brutalist Specific Styles */
+        .brutal-border {
+            border: 3px solid #1a1a1a;
+        }
+
+        .brutal-shadow {
+            box-shadow: 6px 6px 0px 0px #1a1a1a;
+        }
+
+        .brutal-button {
+            border: 3px solid #1a1a1a;
+            box-shadow: 4px 4px 0px 0px #1a1a1a;
+            transition: all 0.2s ease;
+        }
+
+        .brutal-button:active {
+            transform: translate(4px, 4px);
+            box-shadow: 0px 0px 0px 0px #1a1a1a;
+        }
+
+        .brutal-input {
+            border: 3px solid #1a1a1a;
+            border-radius: 0;
+        }
+
+        .brutal-input:focus {
+            outline: none;
+            box-shadow: 4px 4px 0px 0px #1a1a1a;
+            background-color: #ffcc00;
+        }
+
+        /* Radio Button Custom Styling */
+        .brutal-radio-container input[type="radio"] {
+            display: none;
+        }
+
+        .brutal-radio-container label {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border: 3px solid #1a1a1a;
+            background-color: #ffffff;
+            cursor: pointer;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+        }
+
+        .brutal-radio-container input[type="radio"]:checked + label {
+            background-color: #ffcc00;
+            box-shadow: 4px 4px 0px 0px #1a1a1a;
+            transform: translate(-4px, -4px);
+        }
+    </style>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-lowest": "#ffffff",
+                    "tertiary-fixed-dim": "#a8c6ff",
+                    "on-secondary-container": "#1a1a1a",
+                    "error": "#cc0000",
+                    "on-error": "#ffffff",
+                    "tertiary-container": "#d6e3ff",
+                    "inverse-on-surface": "#f5f0e8",
+                    "primary-fixed-dim": "#e6b800",
+                    "on-tertiary-fixed-variant": "#1a1a1a",
+                    "on-error-container": "#93000a",
+                    "surface-variant": "#e8e3da",
+                    "surface-container": "#eee9e0",
+                    "outline-variant": "#d0cbc3",
+                    "tertiary": "#0055ff",
+                    "secondary": "#e63b2e",
+                    "primary-fixed": "#ffcc00",
+                    "on-secondary-fixed-variant": "#1a1a1a",
+                    "secondary-container": "#ffdad6",
+                    "secondary-fixed-dim": "#ffb3ab",
+                    "surface": "#f5f0e8",
+                    "on-primary-fixed": "#1a1a1a",
+                    "surface-bright": "#faf7f2",
+                    "primary": "#1a1a1a",
+                    "primary-container": "#ffcc00",
+                    "on-background": "#1a1a1a",
+                    "on-surface": "#1a1a1a",
+                    "outline": "#1a1a1a",
+                    "on-primary-container": "#1a1a1a",
+                    "surface-container-high": "#e8e3da",
+                    "inverse-primary": "#f5f0e8",
+                    "on-primary": "#ffffff",
+                    "on-secondary-fixed": "#1a1a1a",
+                    "on-primary-fixed-variant": "#1a1a1a",
+                    "tertiary-fixed": "#d6e3ff",
+                    "on-tertiary": "#ffffff",
+                    "background": "#f5f0e8",
+                    "inverse-surface": "#1a1a1a",
+                    "on-tertiary-fixed": "#1a1a1a",
+                    "error-container": "#ffdad6",
+                    "surface-container-low": "#f2ede5",
+                    "secondary-fixed": "#ffdad6",
+                    "on-surface-variant": "#4a4a4a",
+                    "surface-tint": "#1a1a1a",
+                    "on-secondary": "#1a1a1a",
+                    "on-tertiary-container": "#1a1a1a",
+                    "surface-dim": "#d6d1c9",
+                    "surface-container-highest": "#e2ddd4"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {},
+            "fontFamily": {
+                    "headline": [
+                            "Space Grotesk"
+                    ],
+                    "display": [
+                            "Space Grotesk"
+                    ],
+                    "body": [
+                            "Inter"
+                    ],
+                    "label": [
+                            "Space Grotesk"
+                    ]
+            },
+            "fontSize": {}
+    },
+        },
+      }
+    </script>
+</head>
+<body class="bg-background text-primary font-body antialiased min-h-screen pb-24 flex flex-col">
+<!-- TopAppBar -->
+<header class="w-full top-0 bg-background dark:bg-background border-b-4 border-primary dark:border-outline shadow-[4px_4px_0px_0px_rgba(26,26,26,1)] z-40 sticky">
+<div class="flex items-center justify-between px-6 py-4 w-full"><div class="flex items-center gap-3"><img alt="Rubric Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAgCJlk_KU-zcwzynC6SJ-Q52qWSCOZYyPPMkQ13rF1kRiER0Ipdq4B7EhluYn0riPaiRH1lAgOfYWbpVphOQBFE7xmaH9OmCaIWoNFjU7Oxw3vXiZMnxG1pWtFlUXkSLX_4W4YCDm0W2ji7uRsmv4KNCOStQek01OK9VstYFaQSdNdDYFEAW2KwBwanrjrk5XZgZ1CKZICxqoOUBHTm66bZevIz3x9XG44J3iFIl0GfS42Lw33kdZxBMxsPeg05qvWBpoPHtR2314"><h1 class="text-2xl font-headline font-black text-primary uppercase tracking-tighter">PARKING</h1></div><a class="flex items-center cursor-pointer active:scale-95 transition-transform hover:bg-surface-container-low p-2 rounded-none border-2 hover:border-primary bg-primary-container border-primary" href="#"><span class="material-symbols-outlined text-primary text-2xl" data-icon="account_circle">account_circle</span></a></div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 w-full max-w-3xl mx-auto px-6 py-12 flex flex-col gap-10">
+<!-- Header Section -->
+<div class="flex flex-col gap-2">
+<h1 class="font-headline font-black text-5xl uppercase tracking-tighter text-primary brutal-shadow bg-primary-container w-fit px-4 py-2 border-[3px] border-primary inline-block">USER PROFILE</h1>
+<p class="font-body text-on-surface-variant text-lg mt-4 max-w-lg font-semibold">Manage your parking preferences and hierarchy level to ensure correct slot allocation.</p>
+</div>
+<!-- Profile Form Card -->
+<div class="bg-surface-container-lowest brutal-border p-8 flex flex-col gap-8 brutal-shadow relative">
+<!-- Decorative Accent -->
+<div class="absolute -top-3 -right-3 w-6 h-6 bg-secondary brutal-border"></div>
+<form id="profileForm" class="flex flex-col gap-8">
+<!-- Personal Info Section -->
+<div class="flex flex-col gap-6">
+<h2 class="font-headline font-black text-2xl uppercase border-b-3 border-primary pb-2 inline-block w-fit">Personal Details</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div class="flex flex-col gap-2">
+<label class="font-headline font-bold text-sm uppercase tracking-wide" for="fullName">Full Name</label>
+<input class="brutal-input bg-surface-container p-3 font-body text-primary font-semibold w-full" id="fullName" type="text" value="">
+</div>
+</div>
+</div>
+<!-- Hierarchy Level Selection -->
+<div class="flex flex-col gap-6 mb-8">
+<h2 class="font-headline font-black text-2xl uppercase border-b-3 border-primary pb-2 inline-block w-fit">Vehicle Details</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div class="flex flex-col gap-2"><label class="font-headline font-bold text-sm uppercase tracking-wide" for="licensePlate">License Plate Number</label>
+<div class="relative flex items-stretch brutal-border rounded-lg overflow-hidden bg-white brutal-shadow">
+    <div class="bg-blue-700 w-8 flex items-end justify-center pb-2">
+        <span class="text-white font-black text-xs font-headline">D</span>
+    </div>
+    <input class="flex-1 bg-transparent p-3 font-mono text-2xl text-primary font-black uppercase tracking-widest border-none focus:ring-0 focus:outline-none" id="licensePlate" type="text" value="" placeholder="ABC-1234">
+</div></div>
+</div>
+</div><div class="flex flex-col gap-4">
+<div class="flex items-center gap-2 mb-2">
+<h2 class="font-headline font-black text-2xl uppercase">Hierarchy Level</h2>
+<span class="material-symbols-outlined text-secondary" data-icon="info">info</span>
+</div>
+<p class="font-body text-sm text-on-surface-variant font-semibold mb-2">Your hierarchy level determines your priority for booking limited parking slots.</p>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+<div class="brutal-radio-container relative">
+<input id="level-junior" name="hierarchy" type="radio" value="junior">
+<label class="w-full flex justify-between items-center h-full" for="level-junior">
+<span class="">Junior</span>
+<span class="material-symbols-outlined text-outline-variant" data-icon="badge" style="font-variation-settings: &quot;FILL&quot; 0;">badge</span>
+</label>
+</div><div class="brutal-radio-container relative">
+<input id="level-intermediate" name="hierarchy" type="radio" value="intermediate">
+<label class="w-full flex justify-between items-center h-full" for="level-intermediate">
+<span class="">INTERMEDIATE</span>
+<span class="material-symbols-outlined text-outline-variant" data-icon="school" style="font-variation-settings: &quot;FILL&quot; 0;">school</span>
+</label>
+</div>
+<div class="brutal-radio-container relative">
+<input id="level-senior" name="hierarchy" type="radio" value="senior">
+<label class="w-full flex justify-between items-center h-full" for="level-senior">
+<span class="">Senior</span>
+<span class="material-symbols-outlined text-outline-variant" data-icon="star" style="font-variation-settings: &quot;FILL&quot; 0;">star</span>
+</label>
+</div>
+<div class="brutal-radio-container relative">
+<input id="level-lead" name="hierarchy" type="radio" value="lead">
+<label class="w-full flex justify-between items-center h-full" for="level-lead">
+<span class="">Lead</span>
+<span class="material-symbols-outlined text-outline-variant" data-icon="military_tech" style="font-variation-settings: &quot;FILL&quot; 0;">military_tech</span>
+</label>
+</div>
+<div class="brutal-radio-container relative">
+<input id="level-manager" name="hierarchy" type="radio" value="manager">
+<label class="w-full flex justify-between items-center h-full" for="level-manager">
+<span class="">Manager</span>
+<span class="material-symbols-outlined text-outline-variant" data-icon="manage_accounts" style="font-variation-settings: &quot;FILL&quot; 0;">manage_accounts</span>
+</label>
+</div>
+<div class="brutal-radio-container relative lg:col-span-2">
+<input id="level-director" name="hierarchy" type="radio" value="director">
+<label class="w-full flex justify-between items-center h-full" for="level-director">
+<span class="">Director</span>
+<span class="material-symbols-outlined text-outline-variant" data-icon="account_balance" style="font-variation-settings: &quot;FILL&quot; 0;">account_balance</span>
+</label>
+</div>
+</div>
+</div>
+<!-- Actions -->
+<div class="flex flex-col sm:flex-row gap-4 mt-8 pt-8 border-primary">
+<button id="cancelBtn" class="font-headline font-black uppercase text-lg px-8 py-4 bg-surface-container-lowest text-primary brutal-button flex-1 text-center hover:bg-surface-variant" type="button">
+                        CANCEL
+                    </button>
+<button class="font-headline font-black uppercase text-lg px-8 py-4 brutal-button flex-[2] text-center flex items-center justify-center gap-2 hover:bg-primary hover:text-primary-container bg-tertiary text-white" type="submit">
+<span class="material-symbols-outlined" data-icon="save">save</span>
+                        SAVE CHANGES
+                    </button>
+</div>
+<div id="saveMsg" class="text-center font-bold uppercase text-sm h-4"></div>
+</form>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center bg-background px-2 py-3 border-t-4 border-primary dark:border-outline md:hidden">
+<a id="nav-slots" class="flex flex-col items-center justify-center text-primary dark:text-on-surface-variant opacity-70 hover:bg-surface-container-high active:scale-95 transition-transform w-24 rounded-none" href="/">
+<span class="material-symbols-outlined mb-1" data-icon="grid_view">grid_view</span>
+<span class="font-label font-bold uppercase text-xs">SLOTS</span>
+</a>
+<a id="nav-bookings" class="flex flex-col items-center justify-center text-primary dark:text-on-surface-variant opacity-70 hover:bg-surface-container-high active:scale-95 transition-transform w-24 rounded-none" href="/my-bookings.html">
+<span class="material-symbols-outlined mb-1" data-icon="confirmation_number">confirmation_number</span>
+<span class="font-label font-bold uppercase text-xs">BOOKINGS</span>
+</a>
+</nav>
+
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialName = urlParams.get('name');
+    const profileForm = document.getElementById('profileForm');
+    const saveMsg = document.getElementById('saveMsg');
+
+    document.addEventListener('DOMContentLoaded', () => {
+        if (initialName) {
+            document.getElementById('fullName').value = initialName;
+            fetchProfile(initialName);
+            updateNavLinks(initialName);
+        }
+
+        const radioInputs = document.querySelectorAll('input[type="radio"][name="hierarchy"]');
+
+        function updateIcons() {
+            radioInputs.forEach(input => {
+                const label = input.nextElementSibling;
+                const icon = label.querySelector('.material-symbols-outlined');
+                if (input.checked) {
+                    icon.classList.remove('text-outline-variant');
+                    icon.classList.add('text-primary');
+                    icon.style.fontVariationSettings = "'FILL' 1";
+                } else {
+                    icon.classList.remove('text-primary');
+                    icon.classList.add('text-outline-variant');
+                    icon.style.fontVariationSettings = "'FILL' 0";
+                }
+            });
+        }
+
+        radioInputs.forEach(input => {
+            input.addEventListener('change', updateIcons);
+        });
+
+        profileForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('fullName').value;
+            const license_plate = document.getElementById('licensePlate').value;
+            const hierarchy = document.querySelector('input[name="hierarchy"]:checked')?.value;
+
+            saveMsg.textContent = "Saving...";
+            try {
+                const res = await fetch('/api/profile', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ name, license_plate, hierarchy })
+                });
+                if (res.ok) {
+                    saveMsg.textContent = "Saved Successfully!";
+                    saveMsg.className = "text-center font-bold uppercase text-sm h-4 text-green-600";
+                    updateNavLinks(name);
+                } else {
+                    saveMsg.textContent = "Error saving profile";
+                    saveMsg.className = "text-center font-bold uppercase text-sm h-4 text-red-600";
+                }
+            } catch (err) {
+                saveMsg.textContent = "Connection error";
+                saveMsg.className = "text-center font-bold uppercase text-sm h-4 text-red-600";
+            }
+        });
+
+        document.getElementById('cancelBtn').addEventListener('click', () => {
+            window.location.href = `/?name=${encodeURIComponent(document.getElementById('fullName').value)}`;
+        });
+    });
+
+    async function fetchProfile(name) {
+        try {
+            const res = await fetch(`/api/profile?name=${encodeURIComponent(name)}`);
+            const data = await res.json();
+            if (data.license_plate) document.getElementById('licensePlate').value = data.license_plate;
+            if (data.hierarchy) {
+                const radio = document.querySelector(`input[name="hierarchy"][value="${data.hierarchy}"]`);
+                if (radio) {
+                    radio.checked = true;
+                    // Trigger updateIcons manually after a small delay to ensure DOM is ready
+                    setTimeout(() => {
+                        const event = new Event('change');
+                        radio.dispatchEvent(event);
+                    }, 10);
+                }
+            }
+        } catch (err) {
+            console.error("Failed to fetch profile", err);
+        }
+    }
+
+    function updateNavLinks(name) {
+        const encodedName = encodeURIComponent(name);
+        document.getElementById('nav-slots').href = `/?name=${encodedName}`;
+        document.getElementById('nav-bookings').href = `/my-bookings.html?name=${encodedName}`;
+    }
+</script>
+</body></html>
