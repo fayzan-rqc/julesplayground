@@ -323,10 +323,14 @@ min-height: max(884px, 100dvh);
                 contentArea.appendChild(bookingInfo);
             });
 
-            const priorityBadge = document.createElement('div');
-            priorityBadge.className = `inline-block px-3 py-1 rounded-none ${slot.priority === 'QA' ? 'bg-secondary text-white' : 'bg-primary-container text-primary'} border-2 border-primary`;
-            priorityBadge.innerHTML = `<span class="text-[10px] font-bold uppercase tracking-wider">${slot.priority} Priority</span>`;
-            contentArea.appendChild(priorityBadge);
+            // Only show department info if the slot is booked
+            if (slot.bookings.length > 0) {
+                const deptBadge = document.createElement('div');
+                const bookerDept = slot.bookings[0].department; // Assuming one dept per card for simplicity
+                deptBadge.className = `inline-block px-3 py-1 rounded-none ${bookerDept === 'QA' ? 'bg-secondary text-white' : (bookerDept === 'ITSM' ? 'bg-[#fbbf24] text-primary' : 'bg-[#15803d] text-white')} border-2 border-primary`;
+                deptBadge.innerHTML = `<span class="text-[10px] font-bold uppercase tracking-wider">${bookerDept} Dept</span>`;
+                contentArea.appendChild(deptBadge);
+            }
 
             const bookBtn = document.createElement('button');
             bookBtn.onclick = () => bookSlot();
