@@ -172,7 +172,7 @@ min-height: max(884px, 100dvh);
 <h2 class="text-2xl font-headline font-black text-primary uppercase tracking-tight">Book a Slot</h2>
 <div class="space-y-2">
 <label class="block font-bold text-xs uppercase tracking-wider text-primary" for="employeeName">Employee Name</label>
-<input class="w-full h-12 px-4 rounded-none border-2 input-border bg-transparent text-primary font-bold text-sm transition-all" id="employeeName" placeholder="Enter your name" type="text" value="Alex Rivera">
+<input class="w-full h-12 px-4 rounded-none border-2 input-border bg-transparent text-primary font-bold text-sm transition-all" id="employeeName" placeholder="Enter your name" type="text" value="Alex Rivera" maxlength="15" oninput="this.value = this.value.replace(/[^a-zA-Z\s]/g, '')">
 </div>
 <div class="space-y-2">
 <label class="block font-bold text-xs uppercase tracking-wider text-primary">Department</label>

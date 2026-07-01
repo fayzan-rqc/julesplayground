@@ -36,29 +36,32 @@ class ParkingTest(unittest.TestCase):
 
     def test_priority_itsm(self):
         # ITSM should get 84, 85, 86
-        for i in range(3):
+        names = ['ITSMA', 'ITSMB', 'ITSMC']
+        for name in names:
             response = self.app.post('/api/book',
-                                     json={'name': f'ITSM_{i}', 'department': 'ITSM', 'duration': 'FULL'})
+                                     json={'name': name, 'department': 'ITSM', 'duration': 'FULL'})
             self.assertEqual(response.status_code, 200)
             data = json.loads(response.data)
             self.assertIn(data['slot'], ["84", "85", "86"])
 
     def test_priority_qa(self):
         # QA should get 17, 18, 19, 20
-        for i in range(4):
+        names = ['QAA', 'QAB', 'QAC', 'QAD']
+        for name in names:
             response = self.app.post('/api/book',
-                                     json={'name': f'QA_{i}', 'department': 'QA', 'duration': 'FULL'})
+                                     json={'name': name, 'department': 'QA', 'duration': 'FULL'})
             self.assertEqual(response.status_code, 200)
             data = json.loads(response.data)
             self.assertIn(data['slot'], ["17", "18", "19", "20"])
 
     def test_itsm_spillover_to_qa(self):
         # Book all ITSM priority slots
-        for i in range(3):
-            self.app.post('/api/book', json={'name': f'ITSM_{i}', 'department': 'ITSM', 'duration': 'FULL'})
+        names = ['ITSMSPILLA', 'ITSMSPILLB', 'ITSMSPILLC']
+        for name in names:
+            self.app.post('/api/book', json={'name': name, 'department': 'ITSM', 'duration': 'FULL'})
 
         # Next ITSM booking should take a QA slot
-        response = self.app.post('/api/book', json={'name': 'ITSM_Extra', 'department': 'ITSM', 'duration': 'FULL'})
+        response = self.app.post('/api/book', json={'name': 'ITSMSPILLover', 'department': 'ITSM', 'duration': 'FULL'})
         self.assertEqual(response.status_code, 200)
         data = json.loads(response.data)
         self.assertIn(data['slot'], ["17", "18", "19", "20"])
@@ -93,6 +96,18 @@ class ParkingTest(unittest.TestCase):
         # Verify it's gone
         response = self.app.get('/api/my-bookings?name=CancelUser')
         self.assertEqual(len(json.loads(response.data)), 0)
+
+    def test_name_validation_alphabets(self):
+        # Name with numbers
+        response = self.app.post('/api/book', json={'name': 'Alex123', 'department': 'ITSM'})
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("only contain alphabets", json.loads(response.data)['error'])
+
+    def test_name_validation_length(self):
+        # Name too long
+        response = self.app.post('/api/book', json={'name': 'A' * 16, 'department': 'ITSM'})
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("maximum 15 characters", json.loads(response.data)['error'])
 
     @patch('app.datetime')
     def test_time_restriction(self, mock_datetime):

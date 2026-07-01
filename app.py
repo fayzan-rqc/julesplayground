@@ -1,5 +1,6 @@
 import sqlite3
 import os
+import re
 from datetime import datetime
 from flask import Flask, jsonify, request
 
@@ -93,6 +94,12 @@ def book():
 
     if not name or not dept:
         return jsonify({"error": "Name and department are required."}), 400
+
+    # Validation: Only alphabets, max 15 chars
+    if not re.match(r'^[a-zA-Z\s]+$', name):
+        return jsonify({"error": "Name must only contain alphabets."}), 400
+    if len(name) > 15:
+        return jsonify({"error": "Name must be maximum 15 characters."}), 400
 
     if dept not in ['ITSM', 'QA', 'TRAINING']:
         return jsonify({"error": "Invalid department."}), 400
@@ -194,6 +201,12 @@ def get_profile():
     name = request.args.get('name')
     if not name:
         return jsonify({"error": "Name is required"}), 400
+
+    # Validation: Only alphabets, max 15 chars
+    if not re.match(r'^[a-zA-Z\s]+$', name):
+        return jsonify({"error": "Name must only contain alphabets."}), 400
+    if len(name) > 15:
+        return jsonify({"error": "Name must be maximum 15 characters."}), 400
 
     conn = get_db_connection()
     profile = conn.execute('SELECT * FROM profiles WHERE name = ?', (name,)).fetchone()
