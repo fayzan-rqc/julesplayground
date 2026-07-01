@@ -79,6 +79,21 @@ class ParkingTest(unittest.TestCase):
         data = json.loads(response.data)
         self.assertEqual(data['slot'], "84")
 
+    def test_cancellation(self):
+        # Book a slot
+        self.app.post('/api/book', json={'name': 'CancelUser', 'department': 'ITSM', 'duration': 'FULL'})
+        # Get ID
+        response = self.app.get('/api/my-bookings?name=CancelUser')
+        booking_id = json.loads(response.data)[0]['id']
+
+        # Cancel it
+        response = self.app.delete(f'/api/bookings/{booking_id}')
+        self.assertEqual(response.status_code, 200)
+
+        # Verify it's gone
+        response = self.app.get('/api/my-bookings?name=CancelUser')
+        self.assertEqual(len(json.loads(response.data)), 0)
+
     @patch('app.datetime')
     def test_time_restriction(self, mock_datetime):
         # 5 AM on a Monday

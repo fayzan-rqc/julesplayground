@@ -155,37 +155,62 @@ Bookings
 
             const isToday = booking.date === new Date().toISOString().split('T')[0];
 
-            card.innerHTML = `
-                ${isToday ? '<div class="absolute -top-4 -right-4 bg-[#4CAF50] text-white font-headline font-bold uppercase px-4 py-2 border-2 border-primary rotate-3 shadow-[2px_2px_0px_0px_rgba(26,26,26,1)]">ACTIVE</div>' : ''}
-                <div class="flex flex-col md:flex-row justify-between gap-6">
-                    <div class="space-y-4 flex-1">
-                        <div class="flex items-baseline gap-3">
-                            <span class="text-5xl font-headline font-black text-primary">SLOT ${booking.slot_id}</span>
-                            <span class="${booking.department === 'QA' ? 'bg-secondary' : (booking.department === 'ITSM' ? 'bg-[#fbbf24]' : 'bg-[#15803d]')} text-white font-label font-bold px-2 py-1 text-xs border border-primary uppercase">${booking.department} Dept</span>
-                        </div>
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <span class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1">Date</span>
-                                <span class="text-lg font-bold">${formatDate(booking.date)}</span>
-                            </div>
-                            <div>
-                                <span class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1">Time</span>
-                                <span class="text-lg font-bold">${formatTime(booking.duration)}</span>
-                            </div>
-                            <div class="col-span-2">
-                                <span class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1">Vehicle</span>
-                                <span class="text-lg font-bold flex items-center gap-2">
-                                    <span class="material-symbols-outlined text-lg">directions_car</span>
-                                    NOT REGISTERED
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="flex flex-col justify-end border-t-2 md:border-t-0 md:border-l-2 border-primary border-dashed pt-4 md:pt-0 md:pl-6 gap-3">
-                        <button class="w-full md:w-auto bg-primary text-white font-label font-bold uppercase px-6 py-3 border-2 border-primary hover:bg-background hover:text-primary transition-colors">Manage</button>
-                    </div>
+            if (isToday) {
+                const activeBadge = document.createElement('div');
+                activeBadge.className = "absolute -top-4 -right-4 bg-[#4CAF50] text-white font-headline font-bold uppercase px-4 py-2 border-2 border-primary rotate-3 shadow-[2px_2px_0px_0px_rgba(26,26,26,1)]";
+                activeBadge.textContent = "ACTIVE";
+                card.appendChild(activeBadge);
+            }
+
+            const mainContent = document.createElement('div');
+            mainContent.className = "flex flex-col md:flex-row justify-between gap-6";
+
+            const infoSide = document.createElement('div');
+            infoSide.className = "space-y-4 flex-1";
+
+            const titleRow = document.createElement('div');
+            titleRow.className = "flex items-baseline gap-3";
+            titleRow.innerHTML = `<span class="text-5xl font-headline font-black text-primary">SLOT ${booking.slot_id}</span>`;
+
+            const deptBadge = document.createElement('span');
+            deptBadge.className = `${booking.department === 'QA' ? 'bg-secondary' : (booking.department === 'ITSM' ? 'bg-[#fbbf24]' : 'bg-[#15803d]')} text-white font-label font-bold px-2 py-1 text-xs border border-primary uppercase`;
+            deptBadge.textContent = `${booking.department} Dept`;
+            titleRow.appendChild(deptBadge);
+            infoSide.appendChild(titleRow);
+
+            const detailsGrid = document.createElement('div');
+            detailsGrid.className = "grid grid-cols-2 gap-4";
+            detailsGrid.innerHTML = `
+                <div>
+                    <span class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1">Date</span>
+                    <span class="text-lg font-bold">${formatDate(booking.date)}</span>
+                </div>
+                <div>
+                    <span class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1">Time</span>
+                    <span class="text-lg font-bold">${formatTime(booking.duration)}</span>
+                </div>
+                <div class="col-span-2">
+                    <span class="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1">Vehicle</span>
+                    <span class="text-lg font-bold flex items-center gap-2">
+                        <span class="material-symbols-outlined text-lg">directions_car</span>
+                        NOT REGISTERED
+                    </span>
                 </div>
             `;
+            infoSide.appendChild(detailsGrid);
+            mainContent.appendChild(infoSide);
+
+            const actionsSide = document.createElement('div');
+            actionsSide.className = "flex flex-col justify-end border-t-2 md:border-t-0 md:border-l-2 border-primary border-dashed pt-4 md:pt-0 md:pl-6 gap-3";
+
+            const manageBtn = document.createElement('button');
+            manageBtn.onclick = () => cancelBooking(booking.id);
+            manageBtn.className = "w-full md:w-auto bg-primary text-white font-label font-bold uppercase px-6 py-3 border-2 border-primary hover:bg-background hover:text-primary transition-colors";
+            manageBtn.textContent = "Manage";
+            actionsSide.appendChild(manageBtn);
+
+            mainContent.appendChild(actionsSide);
+            card.appendChild(mainContent);
             bookingsList.appendChild(card);
         });
     }
@@ -200,6 +225,22 @@ Bookings
         if (duration === 'AM') return '8:00 AM - 12:00 PM';
         if (duration === 'PM') return '12:00 PM - 5:00 PM';
         return duration;
+    }
+
+    async function cancelBooking(id) {
+        if (!confirm('Are you sure you want to cancel this booking?')) return;
+
+        try {
+            const res = await fetch(`/api/bookings/${id}`, { method: 'DELETE' });
+            if (res.ok) {
+                alert('Booking cancelled successfully');
+                fetchMyBookings();
+            } else {
+                alert('Error cancelling booking');
+            }
+        } catch (err) {
+            alert('Connection error');
+        }
     }
 
     fetchMyBookings();

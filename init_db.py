@@ -4,15 +4,12 @@ import os
 DB_FILE = 'parking.db'
 
 def init_db():
-    if os.path.exists(DB_FILE):
-        os.remove(DB_FILE)
-
     conn = sqlite3.connect(DB_FILE)
     cursor = conn.cursor()
 
     # Create slots table
     cursor.execute('''
-        CREATE TABLE slots (
+        CREATE TABLE IF NOT EXISTS slots (
             id TEXT PRIMARY KEY,
             department TEXT NOT NULL
         )
@@ -20,7 +17,7 @@ def init_db():
 
     # Create bookings table
     cursor.execute('''
-        CREATE TABLE bookings (
+        CREATE TABLE IF NOT EXISTS bookings (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             slot_id TEXT NOT NULL,
             name TEXT NOT NULL,
@@ -33,7 +30,7 @@ def init_db():
 
     # Create profiles table
     cursor.execute('''
-        CREATE TABLE profiles (
+        CREATE TABLE IF NOT EXISTS profiles (
             name TEXT PRIMARY KEY,
             license_plate TEXT,
             hierarchy TEXT
@@ -53,7 +50,7 @@ def init_db():
         ('86', 'ITSM')
     ]
 
-    cursor.executemany('INSERT INTO slots (id, department) VALUES (?, ?)', slots)
+    cursor.executemany('INSERT OR IGNORE INTO slots (id, department) VALUES (?, ?)', slots)
 
     conn.commit()
     conn.close()

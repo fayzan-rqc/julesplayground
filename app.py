@@ -253,6 +253,14 @@ def my_bookings():
 
     return jsonify(result)
 
+@app.route('/api/bookings/<int:booking_id>', methods=['DELETE'])
+def cancel_booking(booking_id):
+    conn = get_db_connection()
+    conn.execute('DELETE FROM bookings WHERE id = ?', (booking_id,))
+    conn.commit()
+    conn.close()
+    return jsonify({"message": "Booking cancelled successfully"})
+
 @app.route('/')
 def index():
     return app.send_static_file('index.html')
